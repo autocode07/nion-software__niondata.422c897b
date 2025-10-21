@@ -159,21 +159,12 @@ class DataMetadata:
         return data_shape_and_dtype[0] if data_shape_and_dtype is not None else None
 
     @property
-    def data_dtype(self) -> numpy.dtype:
-        data_shape_and_dtype = self.data_shape_and_dtype
-        return data_shape_and_dtype[1] if data_shape_and_dtype is not None else None
-
-    @property
     def dimensional_shape(self) -> typing.Optional[ShapeType]:
         data_shape_and_dtype = self.data_shape_and_dtype
         if data_shape_and_dtype is not None:
             data_shape, data_dtype = self.data_shape_and_dtype
             return Image.dimensional_shape_from_shape_and_dtype(data_shape, data_dtype)
         return None
-
-    @property
-    def is_sequence(self) -> bool:
-        return self.data_descriptor.is_sequence
 
     @property
     def is_collection(self) -> bool:
@@ -204,16 +195,8 @@ class DataMetadata:
         return self.dimensional_shape[self.data_descriptor.sequence_dimension_index_slice]
 
     @property
-    def collection_dimension_shape(self) -> ShapeType:
-        return self.dimensional_shape[self.data_descriptor.collection_dimension_index_slice]
-
-    @property
     def navigation_dimension_shape(self) -> ShapeType:
         return self.dimensional_shape[self.data_descriptor.navigation_dimension_index_slice]
-
-    @property
-    def datum_dimension_shape(self) -> ShapeType:
-        return self.dimensional_shape[self.data_descriptor.datum_dimension_index_slice]
 
     @property
     def sequence_dimension_index(self) -> int:
@@ -228,20 +211,12 @@ class DataMetadata:
         return self.data_descriptor.collection_dimension_indexes
 
     @property
-    def collection_dimension_slice(self) -> slice:
-        return slice(1, 1 + self.collection_dimension_count) if self.is_sequence else slice(0, self.collection_dimension_count)
-
-    @property
     def navigation_dimension_indexes(self) -> typing.Sequence[int]:
         return self.data_descriptor.navigation_dimension_indexes
 
     @property
     def navigation_dimension_slice(self) -> slice:
         return slice(0, self.navigation_dimension_count)
-
-    @property
-    def datum_dimension_indexes(self) -> typing.Sequence[int]:
-        return self.data_descriptor.datum_dimension_indexes
 
     @property
     def datum_dimension_slice(self) -> slice:
@@ -251,16 +226,8 @@ class DataMetadata:
             return slice(self.collection_dimension_count, self.collection_dimension_count + self.datum_dimension_count)
 
     @property
-    def sequence_dimensional_calibration(self) -> typing.Optional[Calibration.Calibration]:
-        return self.dimensional_calibrations[self.data_descriptor.sequence_dimension_index_slice] if self.is_sequence else None
-
-    @property
     def sequence_dimensional_calibrations(self) -> CalibrationListType:
         return self.dimensional_calibrations[self.data_descriptor.sequence_dimension_index_slice] if self.is_sequence else list()
-
-    @property
-    def collection_dimensional_calibrations(self) -> CalibrationListType:
-        return self.dimensional_calibrations[self.data_descriptor.collection_dimension_index_slice]
 
     @property
     def navigation_dimensional_calibrations(self) -> CalibrationListType:
@@ -315,11 +282,6 @@ class DataMetadata:
     def is_data_rgb(self) -> bool:
         data_shape_and_dtype = self.data_shape_and_dtype
         return Image.is_shape_and_dtype_rgb(*data_shape_and_dtype) if data_shape_and_dtype else False
-
-    @property
-    def is_data_rgba(self) -> bool:
-        data_shape_and_dtype = self.data_shape_and_dtype
-        return Image.is_shape_and_dtype_rgba(*data_shape_and_dtype) if data_shape_and_dtype else False
 
     @property
     def is_data_rgb_type(self) -> bool:
