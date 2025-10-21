@@ -452,9 +452,15 @@ def function_sequence_register_translation(src: DataAndMetadata.DataAndMetadata,
     return DataAndMetadata.new_data_and_metadata(result, intensity_calibration=intensity_calibration, data_descriptor=DataAndMetadata.DataDescriptor(True, 0, 1))
 
 
-def function_sequence_measure_relative_translation(src: DataAndMetadata.DataAndMetadata, ref: DataAndMetadata.DataAndMetadata, upsample_factor: int, subtract_means: bool, bounds: typing.Union[NormRectangleType, NormIntervalType] = None) -> typing.Optional[DataAndMetadata.DataAndMetadata]:
-    # measures shift at each point in sequence/collection relative to reference
+def function_sequence_measure_relative_translation(src: DataAndMetadata.
+    DataAndMetadata, ref: DataAndMetadata.DataAndMetadata, upsample_factor:
+    int, subtract_means: bool, bounds: typing.Union[NormRectangleType,
+    NormIntervalType]=None) ->typing.Optional[DataAndMetadata.DataAndMetadata]:
+    # measures shift relative to reference frame
+    # only works on sequences
     src = DataAndMetadata.promote_ndarray(src)
+    ref = DataAndMetadata.promote_ndarray(ref)
+    assert src.is_sequence
     d_rank = src.datum_dimension_count
     if len(src.data_shape) <= d_rank:
         return None
@@ -465,12 +471,13 @@ def function_sequence_measure_relative_translation(src: DataAndMetadata.DataAndM
     c = int(numpy.product(s_shape))
     result = numpy.empty(s_shape + (d_rank, ))
     src_data = src.data
+    ref_data = ref.data
     for i in range(c):
-        ii = numpy.unravel_index(i, s_shape)
+        ii = numpy.unravel_index(i, s_shape) + (Ellipsis, )
         current_data = src_data[ii]
-        result[ii] = function_register(ref, current_data, upsample_factor, subtract_means, bounds=bounds)
+        result[ii] = function_register(ref_data, current_data, upsample_factor, subtract_means, bounds=bounds)
     intensity_calibration = src.dimensional_calibrations[1]  # not the sequence dimension
-    return DataAndMetadata.new_data_and_metadata(result, intensity_calibration=intensity_calibration, data_descriptor=DataAndMetadata.DataDescriptor(src.is_sequence, src.collection_dimension_count, 1))
+    return DataAndMetadata.new_data_and_metadata(result, intensity_calibration=intensity_calibration, data_descriptor=DataAndMetadata.DataDescriptor(True, 0, 1))
 
 
 def function_squeeze_measurement(src: DataAndMetadata.DataAndMetadata) -> DataAndMetadata.DataAndMetadata:
