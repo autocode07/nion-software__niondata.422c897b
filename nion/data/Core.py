@@ -508,26 +508,26 @@ def function_squeeze_measurement(src: DataAndMetadata.DataAndMetadata) -> DataAn
 
 
 def function_sequence_align(src: DataAndMetadata.DataAndMetadata, upsample_factor: int, bounds: typing.Union[NormRectangleType, NormIntervalType] = None) -> typing.Optional[DataAndMetadata.DataAndMetadata]:
-    src = DataAndMetadata.promote_ndarray(src)
-    d_rank = src.datum_dimension_count
-    if len(src.data_shape) <= d_rank:
-        return None
-    if d_rank < 1 or d_rank > 2:
-        return None
-    src_shape = list(src.data_shape)
-    s_shape = src_shape[0:-d_rank]
-    c = int(numpy.product(s_shape))
-    ref = src[numpy.unravel_index(0, s_shape) + (Ellipsis, )]
-    translations = function_sequence_measure_relative_translation(src, ref, upsample_factor, True, bounds=bounds)
     if not translations:
         return None
-    result_data = numpy.copy(src.data)
+    c = int(numpy.product(s_shape))
+    translations = function_sequence_measure_relative_translation(src, ref, upsample_factor, True, bounds=bounds)
+    ref = src[numpy.unravel_index(0, s_shape) + (Ellipsis, )]
     for i in range(1, c):
         ii = numpy.unravel_index(i, s_shape) + (Ellipsis, )
         current_xdata = DataAndMetadata.new_data_and_metadata(numpy.copy(result_data[ii]))
         translation = translations.data[numpy.unravel_index(i, s_shape)]
         result_data[ii] = function_shift(current_xdata, tuple(translation)).data
+    src = DataAndMetadata.promote_ndarray(src)
+    s_shape = src_shape[0:-d_rank]
+    src_shape = list(src.data_shape)
+    result_data = numpy.copy(src.data)
+    d_rank = src.datum_dimension_count
     return DataAndMetadata.new_data_and_metadata(result_data, intensity_calibration=src.intensity_calibration, dimensional_calibrations=src.dimensional_calibrations, data_descriptor=src.data_descriptor)
+    if d_rank < 1 or d_rank > 2:
+        return None
+    if len(src.data_shape) <= d_rank:
+        return None
 
 
 def function_sequence_fourier_align(src: DataAndMetadata.DataAndMetadata, upsample_factor: int, bounds: typing.Union[NormRectangleType, NormIntervalType] = None) -> typing.Optional[DataAndMetadata.DataAndMetadata]:
