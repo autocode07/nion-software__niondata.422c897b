@@ -121,8 +121,6 @@ class DataMetadata:
         self.intensity_calibration = copy.deepcopy(intensity_calibration) if intensity_calibration else Calibration.Calibration()
         if dimensional_calibrations is None:
             dimensional_calibrations = list()
-            for _ in dimensional_shape:
-                dimensional_calibrations.append(Calibration.Calibration())
         else:
             dimensional_calibrations = copy.deepcopy(dimensional_calibrations)
         self.dimensional_calibrations = dimensional_calibrations
