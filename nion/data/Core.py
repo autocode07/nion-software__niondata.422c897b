@@ -1829,44 +1829,35 @@ def function_scalar(op, data_and_metadata: DataAndMetadata.DataAndMetadata) -> D
     return DataAndMetadata.ScalarAndMetadata(lambda: calculate_value(), data_and_metadata.intensity_calibration)
 
 def function_display_data_no_copy(data_and_metadata: DataAndMetadata.DataAndMetadata, sequence_index: int=0, collection_index: DataAndMetadata.PositionType=None, slice_center: int=0, slice_width: int=1, complex_display_type: str=None) -> typing.Tuple[DataAndMetadata.DataAndMetadata, bool]:
-    dimensional_shape = data_and_metadata.dimensional_shape
+    """Extract display data from data_and_metadata without copying unless necessary."""
+    if data_and_metadata is None:
+        return None, False
+    
+    original_data_and_metadata = data_and_metadata
     modified = False
-    next_dimension = 0
-    if data_and_metadata.is_sequence:
-        # next dimension is treated as a sequence index, which may be time or just a sequence index
-        sequence_index = min(max(sequence_index, 0), dimensional_shape[next_dimension])
-        data_and_metadata = DataAndMetadata.function_data_slice(data_and_metadata, [sequence_index, Ellipsis])
+    
+    # Extract datum from sequence/collection if needed
+    if data_and_metadata.is_sequence or data_and_metadata.is_collection:
+        if collection_index is None:
+            collection_index = tuple([0] * data_and_metadata.collection_dimension_count) if data_and_metadata.is_collection else tuple()
+        data_and_metadata = function_extract_datum(data_and_metadata, sequence_index, collection_index)
         modified = True
-        next_dimension += 1
-    if data_and_metadata and data_and_metadata.is_collection:
-        collection_dimension_count = data_and_metadata.collection_dimension_count
-        datum_dimension_count = data_and_metadata.datum_dimension_count
-        # next dimensions are treated as collection indexes.
-        if collection_dimension_count == 1 and datum_dimension_count == 1 and data_and_metadata.collection_dimension_shape[0] <= 16:
-            pass  # this is a special case to display a few rows all at once. once true multi-data displays are available, remove this
-        elif collection_dimension_count == 2 and datum_dimension_count == 1:
-            data_and_metadata = function_slice_sum(data_and_metadata, slice_center, slice_width)
-            modified = True
-        else:  # default, "pick"
-            collection_slice = [collection_index for collection_index in collection_index][0:collection_dimension_count] + [Ellipsis, ]
-            data_and_metadata = DataAndMetadata.function_data_slice(data_and_metadata, collection_slice)
-            modified = True
-        next_dimension += collection_dimension_count + datum_dimension_count
+    
+    # Handle slicing for 1D data
+    if data_and_metadata and data_and_metadata.is_data_1d and slice_width > 1:
+        data_and_metadata = function_slice_sum(data_and_metadata, slice_center, slice_width)
+        modified = True
+    
+    # Convert complex data to scalar representation
     if data_and_metadata and data_and_metadata.is_data_complex_type:
-        if complex_display_type == "real":
-            data_and_metadata = function_array(numpy.real, data_and_metadata)
-        elif complex_display_type == "imaginary":
-            data_and_metadata = function_array(numpy.imag, data_and_metadata)
-        elif complex_display_type == "absolute":
-            data_and_metadata = function_array(numpy.absolute, data_and_metadata)
-        else:  # default, log-absolute
-            def log_absolute(d):
-                return numpy.log(numpy.abs(d).astype(numpy.float64) + numpy.nextafter(0,1))
-            data_and_metadata = function_array(log_absolute, data_and_metadata)
+        data_and_metadata = function_convert_to_scalar(data_and_metadata, complex_display_type)
         modified = True
-    if data_and_metadata and functools.reduce(operator.mul, data_and_metadata.dimensional_shape) == 0:
-        data_and_metadata = None
-    return data_and_metadata, modified
+    
+    # If no modifications were made, return the original data
+    if not modified:
+        return original_data_and_metadata, False
+    
+    return data_and_metadata, True
 
 def function_display_data(data_and_metadata: DataAndMetadata.DataAndMetadata, sequence_index: int=0, collection_index: DataAndMetadata.PositionType=None, slice_center: int=0, slice_width: int=1, complex_display_type: str=None) -> DataAndMetadata.DataAndMetadata:
     data_and_metadata, modified = function_display_data_no_copy(data_and_metadata, sequence_index, collection_index, slice_center, slice_width, complex_display_type)
