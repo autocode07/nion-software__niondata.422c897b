@@ -502,10 +502,6 @@ class DataAndMetadata:
         return d
 
     @property
-    def is_data_valid(self) -> bool:
-        return self.__data_valid
-
-    @property
     def data(self) -> numpy.ndarray:
         self.increment_data_ref_count()
         try:
@@ -552,10 +548,6 @@ class DataAndMetadata:
         return self.__data_metadata.data_shape
 
     @property
-    def data_dtype(self) -> numpy.dtype:
-        return self.__data_metadata.data_dtype
-
-    @property
     def dimensional_shape(self) -> ShapeType:
         return self.__data_metadata.dimensional_shape
 
@@ -578,10 +570,6 @@ class DataAndMetadata:
     @property
     def collection_dimension_count(self) -> int:
         return self.__data_metadata.collection_dimension_count
-
-    @property
-    def navigation_dimension_count(self) -> int:
-        return self.__data_metadata.navigation_dimension_count
 
     @property
     def datum_dimension_count(self) -> int:
@@ -628,14 +616,6 @@ class DataAndMetadata:
         return self.__data_metadata.navigation_dimension_indexes
 
     @property
-    def navigation_dimension_slice(self) -> slice:
-        return self.__data_metadata.navigation_dimension_slice
-
-    @property
-    def datum_dimension_indexes(self) -> typing.Sequence[int]:
-        return self.__data_metadata.datum_dimension_indexes
-
-    @property
     def datum_dimension_slice(self) -> slice:
         return self.__data_metadata.datum_dimension_slice
 
@@ -667,10 +647,6 @@ class DataAndMetadata:
     def dimensional_calibrations(self) -> CalibrationListType:
         return self.__data_metadata.dimensional_calibrations
 
-    @property
-    def metadata(self) -> dict:
-        return self.__data_metadata.metadata
-
     def _set_data(self, data: numpy.ndarray) -> None:
         self.__data = data
         self.__data_valid = True
@@ -678,14 +654,6 @@ class DataAndMetadata:
     def _add_data_ref_count(self, data_ref_count: int) -> None:
         with self.__data_lock:
             self.__data_ref_count += data_ref_count
-
-    def _subtract_data_ref_count(self, data_ref_count: int) -> None:
-        with self.__data_lock:
-            self.__data_ref_count -= data_ref_count
-            assert self.__data_ref_count >= 0
-            if self.__data_ref_count == 0 and self.unloadable:
-                self.__data = None
-                self.__data_valid = False
 
     @property
     def _data_ref_count(self) -> int:
@@ -696,9 +664,6 @@ class DataAndMetadata:
 
     def _set_dimensional_calibrations(self, dimensional_calibrations: CalibrationListType) -> None:
         self.__data_metadata._set_dimensional_calibrations(dimensional_calibrations)
-
-    def _set_data_descriptor(self, data_descriptor: DataDescriptor) -> None:
-        self.__data_metadata._set_data_descriptor(data_descriptor)
 
     def _set_metadata(self, metadata: dict) -> None:
         self.__data_metadata._set_metadata(metadata)
@@ -782,9 +747,6 @@ class DataAndMetadata:
     def size_and_data_format_as_string(self) -> str:
         return self.__data_metadata.size_and_data_format_as_string
 
-    def get_intensity_calibration(self) -> Calibration.Calibration:
-        return self.intensity_calibration
-
     def get_dimensional_calibration(self, index) -> Calibration.Calibration:
         return self.dimensional_calibrations[index]
 
@@ -809,9 +771,6 @@ class DataAndMetadata:
 
     def __binary_op(self, op, other):
         return new_data_and_metadata(op(self.data, extract_data(other)), intensity_calibration=self.intensity_calibration, dimensional_calibrations=self.dimensional_calibrations)
-
-    def __rbinary_op(self, op, other):
-        return new_data_and_metadata(op(extract_data(other), self.data), intensity_calibration=self.intensity_calibration, dimensional_calibrations=self.dimensional_calibrations)
 
     def __abs__(self):
         return self.__unary_op(numpy.abs)
@@ -854,9 +813,6 @@ class DataAndMetadata:
 
     def __floordiv__(self, other):
         return self.__binary_op(numpy.floor_divide, other)
-
-    def __rfloordiv__(self, other):
-        return self.__rbinary_op(numpy.floor_divide, other)
 
     def __mod__(self, other):
         return self.__binary_op(numpy.mod, other)
