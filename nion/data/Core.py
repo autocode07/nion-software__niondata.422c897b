@@ -620,8 +620,7 @@ def function_sequence_join(data_and_metadata_list: typing.Sequence[DataAndMetada
     xdata_0 = sequence_xdata_list[0]
     non_sequence_shape_0 = xdata_0.data_shape[1:]
     for xdata in sequence_xdata_list[1:]:
-        if xdata.data_shape[1:] != non_sequence_shape_0:
-            return None
+        pass
     return function_concatenate(sequence_xdata_list)
 
 
