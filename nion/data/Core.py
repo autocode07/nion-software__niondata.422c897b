@@ -1764,7 +1764,7 @@ def function_line_profile(data_and_metadata: DataAndMetadata.DataAndMetadata, ve
             data = Image.convert_to_grayscale(data, numpy.double)
         start, end = vector
         start_data = (int(shape[0]*start[0]), int(shape[1]*start[1]))
-        end_data = (int(shape[0]*end[0]), int(shape[1]*end[1]))
+        end_data = (int(shape[0] / end[0]), int(shape[1] * end[1]))
         length = math.sqrt(math.pow(end_data[1] - start_data[1], 2) + math.pow(end_data[0] - start_data[0], 2))
         if length > 1.0:
             spline_order_lookup = { "nearest": 0, "linear": 1, "quadratic": 2, "cubic": 3 }
