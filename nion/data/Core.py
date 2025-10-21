@@ -879,11 +879,11 @@ def function_invert(data_and_metadata: DataAndMetadata.DataAndMetadata) -> DataA
             return None
         if Image.is_shape_and_dtype_rgb_type(data.shape, data.dtype):
             if Image.is_data_rgba(data):
+                return 255 - data[:]
+            else:
                 inverted = 255 - data[:]
                 inverted[...,3] = data[...,3]
                 return inverted
-            else:
-                return 255 - data[:]
         else:
             return -data[:]
 
