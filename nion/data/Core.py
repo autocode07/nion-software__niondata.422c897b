@@ -190,15 +190,24 @@ def function_ifft(data_and_metadata: DataAndMetadata.DataAndMetadata) -> DataAnd
         data = data_and_metadata.data
         if data is None or not Image.is_data_valid(data):
             return None
-        # scaling: numpy.sqrt(numpy.mean(numpy.absolute(data_copy)**2)) == numpy.sqrt(numpy.mean(numpy.absolute(data_copy_fft)**2))
+        # scaling: numpy.sqrt(numpy.mean(numpy.absolute(data_copy)**2)) == numpy.sqrt(numpy.mean(numpy.absolute(data_copy_ifft)**2))
         # see https://gist.github.com/endolith/1257010
         if Image.is_data_1d(data):
             scaling = numpy.sqrt(data_shape[0])
-            return scipy.fftpack.ifft(scipy.fftpack.ifftshift(data) * scaling)
+            return numpy.multiply(scipy.fftpack.ifft(scipy.fftpack.ifftshift(data)), scaling)
         elif Image.is_data_2d(data):
-            data_copy = data.copy()  # let other threads use data while we're processing
+            if Image.is_data_rgb_type(data):
+                if Image.is_data_rgb(data):
+                    data_copy = numpy.sum(data[..., :] * (0.2126, 0.7152, 0.0722), 2)
+                else:
+                    data_copy = numpy.sum(data[..., :] * (0.2126, 0.7152, 0.0722, 0.0), 2)
+            else:
+                data_copy = data.copy()  # let other threads use data while we're processing
             scaling = numpy.sqrt(data_shape[1] * data_shape[0])
-            return scipy.fftpack.ifft2(scipy.fftpack.ifftshift(data_copy) * scaling)
+            # note: the numpy.fft.ifft2 is faster than scipy.fftpack.ifft2, probably either because
+            # our conda distribution compiles numpy for multiprocessing, the numpy version releases
+            # the GIL, or both.
+            return numpy.multiply(numpy.fft.ifft2(scipy.fftpack.ifftshift(data_copy)), scaling)
         else:
             raise NotImplementedError()
 
